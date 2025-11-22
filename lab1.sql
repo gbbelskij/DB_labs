@@ -1,0 +1,42 @@
+CREATE TABLE IF NOT EXISTS users (
+  user_id UUID PRIMARY KEY,
+  email VARCHAR(255) NOT NULL UNIQUE,
+  password_hash VARCHAR(200) NOT NULL,
+  is_host BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMP NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS places (
+  place_id UUID PRIMARY KEY,
+  host_user_id UUID NOT NULL REFERENCES users(user_id) ON DELETE RESTRICT,
+  title VARCHAR(200) NOT NULL,
+  description TEXT,
+  place_type VARCHAR(50),
+  address_line VARCHAR(200),
+  city VARCHAR(100),
+  country VARCHAR(100),
+  created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMP NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS bookings (
+  booking_id UUID PRIMARY KEY,
+  place_id UUID NOT NULL REFERENCES places(place_id) ON DELETE CASCADE,
+  guest_user_id UUID NOT NULL REFERENCES users(user_id) ON DELETE RESTRICT,
+  check_in DATE NOT NULL,
+  check_out DATE NOT NULL,
+  status VARCHAR(20) NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMP NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS reviews (
+  review_id UUID PRIMARY KEY,
+  place_id UUID NOT NULL REFERENCES places(place_id) ON DELETE CASCADE,
+  author_user_id UUID NOT NULL REFERENCES users(user_id) ON DELETE RESTRICT,
+  rating INTEGER NOT NULL,
+  review_text TEXT,
+  created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMP NOT NULL DEFAULT NOW()
+);

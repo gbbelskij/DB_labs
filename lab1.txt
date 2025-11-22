@@ -1,0 +1,48 @@
+Table users {
+  user_id uuid [primary key]
+  email varchar(255) [not null, unique]
+  password_hash varchar(200) [not null]
+  is_host boolean [not null, default: false]
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table places {
+  place_id uuid [primary key]
+  host_user_id uuid [not null]
+  title varchar(200) [not null]
+  description text
+  place_type varchar(50)
+  address_line varchar(200)
+  city varchar(100)
+  country varchar(100)
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table bookings {
+  booking_id uuid [primary key]
+  place_id uuid [not null]
+  guest_user_id uuid [not null]
+  check_in date [not null]
+  check_out date [not null]
+  status varchar(20) [not null]
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table reviews {
+  review_id uuid [primary key]
+  place_id uuid [not null]
+  author_user_id uuid [not null]
+  rating integer [not null]
+  review_text text
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Ref user_places: users.user_id < places.host_user_id [delete: restrict]
+Ref place_bookings: places.place_id < bookings.place_id [delete: cascade]
+Ref user_bookings: users.user_id < bookings.guest_user_id [delete: restrict]
+Ref place_reviews: places.place_id < reviews.place_id [delete: cascade]
+Ref user_reviews: users.user_id < reviews.author_user_id [delete: restrict]
